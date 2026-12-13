@@ -5,3 +5,5 @@ daily_food.db
 static/uploads/
 .DS_Store
 .pytest_cache/
+backups/
+*.before-restore-*

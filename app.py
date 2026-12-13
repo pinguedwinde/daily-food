@@ -1,7 +1,9 @@
 import csv
+import hmac
 import io
 import json
 import os
+import tempfile
 import random
 import shutil
 import urllib.parse
@@ -11,11 +13,13 @@ from datetime import date, datetime, timedelta
 from urllib.parse import urlparse
 
 import uvicorn
+from starlette.background import BackgroundTask
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from backup import backup_filename, create_backup
 from database import get_db, init_db, load_seed_files
 from recipes import (
     ACCESS_LABELS,
@@ -884,6 +888,23 @@ def export_download(request: Request, format: str = "json", region: str = None):
                         headers={"Content-Disposition": f"attachment; filename={stem}.jsonl"})
     return Response(json.dumps(data, ensure_ascii=False, indent=2), media_type="application/json; charset=utf-8",
                     headers={"Content-Disposition": f"attachment; filename={stem}.json"})
+
+@app.get("/backup/download")
+def backup_download(request: Request):
+    """Sauvegarde complète (base + photos) en .tar.gz. Désactivé tant que BACKUP_TOKEN n'est pas défini.
+
+    curl -H "Authorization: Bearer $BACKUP_TOKEN" https://mon-app/backup/download -o sauvegarde.tar.gz
+    """
+    token = os.environ.get("BACKUP_TOKEN", "")
+    given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+    if not token or not hmac.compare_digest(given.encode(), token.encode()):
+        raise HTTPException(status_code=404)
+    fd, path = tempfile.mkstemp(suffix=".tar.gz")
+    os.close(fd)
+    create_backup(path)
+    return FileResponse(path, media_type="application/gzip", filename=backup_filename(),
+                        background=BackgroundTask(os.remove, path))
+
 
 
 @app.get("/export/book", response_class=HTMLResponse)
