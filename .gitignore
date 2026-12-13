@@ -7,3 +7,6 @@ static/uploads/
 .pytest_cache/
 backups/
 *.before-restore-*
+.env
+.env.*
+!.env.example

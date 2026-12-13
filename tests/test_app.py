@@ -1,12 +1,10 @@
 """Tests de fumée : seed valide, app qui démarre avec toutes les recettes, parcours principaux."""
 import os
 import sys
-import tempfile
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-os.environ["DAILY_FOOD_DB"] = os.path.join(tempfile.mkdtemp(), "test.db")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -23,7 +21,8 @@ def test_seed_is_valid():
 
 @pytest.fixture(scope="module")
 def client():
-    with TestClient(app, cookies={"username": "test"}, follow_redirects=False) as c:
+    with TestClient(app, follow_redirects=False) as c:
+        assert c.post("/login", data={"username": "test", "password": "maison"}).status_code == 303
         yield c
 
 
@@ -57,7 +56,10 @@ def test_export_import_roundtrip(client):
 # ---------- mode admin ----------
 
 def admin_client():
-    return TestClient(app, cookies={"username": "test", "admin": "1"}, follow_redirects=False)
+    c = TestClient(app, follow_redirects=False)
+    c.post("/login", data={"username": "test", "password": "maison"})
+    c.post("/admin/toggle", data={"password": "chef"})
+    return c
 
 
 def test_admin_requires_toggle(client):
@@ -102,3 +104,52 @@ def test_deleted_seed_does_not_come_back():
         seed_recipes(conn)
         assert conn.execute("SELECT COUNT(*) FROM meals").fetchone()[0] == before - 1
         conn.close()
+
+
+# ---------- authentification ----------
+
+def test_wrong_password_rejected():
+    with TestClient(app, follow_redirects=False) as c:
+        r = c.post("/login", data={"username": "x", "password": "faux"})
+        assert r.headers["location"] == "/login?error=password"
+        assert c.get("/").status_code == 303
+
+
+def test_forged_cookies_are_ignored():
+    with TestClient(app, cookies={"username": "test", "admin": "1", "session": "abc.def"}, follow_redirects=False) as c:
+        assert c.get("/").status_code == 303
+        assert c.get("/admin").status_code == 303
+
+
+def test_admin_needs_admin_password(client):
+    r = client.post("/admin/toggle", data={"password": "maison"})
+    assert r.headers["location"] == "/admin?error=password"
+    assert "Mot de passe admin incorrect" in client.get("/admin?error=password").text
+
+
+def test_admin_cookie_not_transferable():
+    """Un cookie admin émis pour un pseudo ne donne rien à un autre pseudo."""
+    a = admin_client()
+    token = a.cookies.get("admin_session")
+    with TestClient(app, follow_redirects=False) as b:
+        b.post("/login", data={"username": "autre", "password": "maison"})
+        b.cookies.set("admin_session", token)
+        assert "Activer le mode admin" in b.get("/admin").text
+
+
+def test_login_lockout():
+    import auth
+    auth._fails.clear()
+    with TestClient(app, follow_redirects=False) as c:
+        for _ in range(auth.MAX_FAILS):
+            c.post("/login", data={"username": "x", "password": "faux"})
+        r = c.post("/login", data={"username": "x", "password": "maison"})
+        assert r.headers["location"] == "/login?error=locked"
+    auth._fails.clear()
+
+
+def test_refuses_to_start_without_secrets(monkeypatch):
+    import auth
+    monkeypatch.delenv("APP_PASSWORD")
+    with pytest.raises(RuntimeError):
+        auth.check_config()

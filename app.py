@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+import auth
 from backup import backup_filename, create_backup
 from database import get_db, init_db, load_seed_files
 from recipes import (
@@ -44,6 +45,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    auth.check_config()
     init_db()
     yield
 
@@ -86,7 +88,7 @@ def asset_version() -> str:
 
 
 def is_admin(request: Request) -> bool:
-    return request.cookies.get("admin") == "1"
+    return auth.admin_for(request, auth.session_user(request))
 
 
 def render(request, name, user, **ctx):
@@ -109,7 +111,7 @@ def render(request, name, user, **ctx):
 
 
 def get_user(request: Request):
-    username = request.cookies.get("username")
+    username = auth.session_user(request)
     if username:
         conn = get_db()
         conn.execute("INSERT OR IGNORE INTO users (username) VALUES (?)", (username,))
@@ -187,23 +189,33 @@ def default_slot():
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
-    return templates.TemplateResponse(request, "login.html", {"ASSET_V": asset_version()})
+    if auth.session_user(request):
+        return RedirectResponse(url="/", status_code=303)
+    return templates.TemplateResponse(request, "login.html", {"ASSET_V": asset_version(), "error": request.query_params.get("error")})
 
 
 @app.post("/login")
-def login_post(username: str = Form(...)):
-    username = username.strip()
-    if not username:
-        return login_redirect()
+def login_post(request: Request, username: str = Form(""), password: str = Form("")):
+    ip = request.client.host if request.client else "?"
+    if auth.is_locked(ip):
+        return RedirectResponse(url="/login?error=locked", status_code=303)
+    name = auth.clean_username(username)
+    if not name:
+        return RedirectResponse(url="/login?error=name", status_code=303)
+    if not auth.check_app_password(password):
+        auth.record_failure(ip)
+        return RedirectResponse(url="/login?error=password", status_code=303)
+    auth.record_success(ip)
     response = RedirectResponse(url="/", status_code=303)
-    response.set_cookie(key="username", value=username, max_age=365 * 24 * 3600)
+    auth.set_cookie(response, request, auth.SESSION_COOKIE, auth.sign({"u": name}), auth.SESSION_MAX_AGE)
     return response
 
 
 @app.get("/logout")
 def logout():
     response = login_redirect()
-    response.delete_cookie("username")
+    response.delete_cookie(auth.SESSION_COOKIE)
+    response.delete_cookie(auth.ADMIN_COOKIE)
     return response
 
 
@@ -1011,16 +1023,23 @@ def admin_only(request: Request):
 
 
 @app.post("/admin/toggle")
-def admin_toggle(request: Request):
+def admin_toggle(request: Request, password: str = Form("")):
     user = get_user(request)
     if not user:
         return login_redirect()
-    on = not is_admin(request)
-    response = RedirectResponse(url="/admin" if on else "/", status_code=303)
-    if on:
-        response.set_cookie("admin", "1", max_age=365 * 24 * 3600)
-    else:
-        response.delete_cookie("admin")
+    if is_admin(request):  # quitter le mode admin
+        response = RedirectResponse(url="/", status_code=303)
+        response.delete_cookie(auth.ADMIN_COOKIE)
+        return response
+    ip = request.client.host if request.client else "?"
+    if auth.is_locked(ip):
+        return RedirectResponse(url="/admin?error=locked", status_code=303)
+    if not auth.check_admin_password(password):
+        auth.record_failure(ip)
+        return RedirectResponse(url="/admin?error=password", status_code=303)
+    auth.record_success(ip)
+    response = RedirectResponse(url="/admin", status_code=303)
+    auth.set_cookie(response, request, auth.ADMIN_COOKIE, auth.sign({"u": user, "a": True}), auth.ADMIN_MAX_AGE)
     return response
 
 
@@ -1037,7 +1056,7 @@ def photo_status(url):
 @app.get("/admin", response_class=HTMLResponse)
 def admin_page(request: Request):
     if get_user(request) and not is_admin(request):
-        return render(request, "admin_enable.html", request.cookies.get("username"), PAGE="admin")
+        return render(request, "admin_enable.html", get_user(request), error=request.query_params.get("error"), PAGE="admin")
     user, redirect = admin_only(request)
     if redirect:
         return redirect

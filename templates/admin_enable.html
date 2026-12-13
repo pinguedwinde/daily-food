@@ -5,5 +5,9 @@
     <h1>Mode admin</h1>
     <p>Un tableau de gestion pour éditer vite : changer les photos, renommer, corriger les cuisines, supprimer en masse et fusionner les doublons.</p>
 </div>
-<form method="POST" action="/admin/toggle"><button class="btn btn-primary btn-lg">Activer le mode admin</button></form>
+{% if error %}<p class="form-error" role="alert">{% if error == "locked" %}Trop d'essais. Réessaie dans quelques minutes.{% else %}Mot de passe admin incorrect.{% endif %}</p>{% endif %}
+<form method="POST" action="/admin/toggle">
+    <div class="form-group"><input type="password" name="password" placeholder="Mot de passe admin" required autocomplete="off"></div>
+    <button class="btn btn-primary btn-lg">Activer le mode admin</button>
+</form>
 {% endblock %}

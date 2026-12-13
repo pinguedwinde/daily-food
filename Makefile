@@ -1,6 +1,8 @@
 PORT ?= 8421
 VENV := venv
 PY   := $(VENV)/bin/python
+# Charge un fichier d'environnement puis lance l'app
+WITH_ENV = set -a; . ./$(1); set +a; $(2) $(PY) app.py
 
 .DEFAULT_GOAL := help
 .PHONY: help install run dev prod stop clean
@@ -16,13 +18,13 @@ $(VENV)/.installed: requirements.txt
 install: $(VENV)/.installed ## Crée le venv et installe les dépendances
 
 run: install ## Lance l'app (http://localhost:$(PORT))
-	PORT=$(PORT) $(PY) app.py
+	$(call WITH_ENV,.env.dev)
 
 dev: install ## Lance avec rechargement automatique
-	RELOAD=1 PORT=$(PORT) $(PY) app.py
+	$(call WITH_ENV,.env.dev,RELOAD=1)
 
-prod: install ## Lance en production (écoute sur 0.0.0.0)
-	HOST=0.0.0.0 PORT=$(PORT) $(PY) app.py
+prod: install ## Simule la production en local avec .env.prod (vrais contrôles de sécurité)
+	$(call WITH_ENV,.env.prod)
 
 stop: ## Arrête l'app qui écoute sur $(PORT)
 	@lsof -ti :$(PORT) | xargs kill 2>/dev/null && echo "arrêté" || echo "rien à arrêter"

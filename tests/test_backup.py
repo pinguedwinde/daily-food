@@ -5,7 +5,6 @@ import tempfile
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-os.environ["DAILY_FOOD_DB"] = os.path.join(tempfile.mkdtemp(), "bk.db")
 
 import sqlite3  # noqa: E402
 import tarfile  # noqa: E402

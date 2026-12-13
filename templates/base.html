@@ -25,7 +25,7 @@
                 <li><a href="/export" class="{{ 'active' if PAGE == 'export' }}">Export</a></li>
                 <li><a href="/admin" class="admin-link {{ 'active' if PAGE == 'admin' }}">{{ 'Gestion' if ADMIN else 'Admin' }}</a></li>
             </ul>
-            <a class="nav-user" href="/logout" title="Changer d'utilisateur">
+            <a class="nav-user" href="/logout" title="Se déconnecter">
                 <span class="user-avatar">{{ user[0]|upper }}</span>
                 <span>{{ user }}</span>
                 {% if ADMIN %}<span class="admin-badge">admin</span>{% endif %}

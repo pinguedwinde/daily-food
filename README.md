@@ -47,3 +47,19 @@ python -m pytest tests
 ## Stack
 
 FastAPI · SQLite · Jinja2 · CSS maison · JS vanilla.
+
+## Authentification et déploiement
+
+Accès protégé par un mot de passe du foyer (chacun choisit son pseudo) ; le mode admin demande un second mot de passe (valable 12 h). Cookies signés, 5 essais ratés = blocage 5 min.
+
+| Variable | Rôle |
+|---|---|
+| `SECRET_KEY` | clé de signature des cookies, 32 caractères min. (`python -c "import secrets;print(secrets.token_hex(32))"`) |
+| `APP_PASSWORD` | mot de passe du foyer |
+| `ADMIN_PASSWORD` | mot de passe du mode admin |
+| `COOKIE_SECURE=1` | cookies réservés à HTTPS (à activer en production) |
+| `BACKUP_TOKEN` | active `GET /backup/download` (en-tête `Authorization: Bearer …`) |
+| `DAILY_FOOD_DEV=1` | local uniquement : mot de passe « dev », aucune sécurité (`make run` l'active) |
+
+Sans les trois premières variables, `make prod` refuse de démarrer.
+Sauvegarde : `python backup.py create` / `python backup.py restore archive.tar.gz`.
