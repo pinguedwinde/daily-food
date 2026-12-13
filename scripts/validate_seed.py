@@ -8,7 +8,7 @@ from collections import Counter
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "data", "seed")
 REGIONS = {"africain", "antillais", "asiatique", "europeen", "monde"}
-CATEGORIES = {"breakfast", "lunch", "dinner", "snack", "dessert"}
+CATEGORIES = {"breakfast", "main", "snack", "dessert"}
 REQUIRED = [
     "slug", "name", "region", "origin", "category", "prep_time", "cook_time",
     "difficulty", "ingredient_access", "equipment", "servings", "batch_friendly",

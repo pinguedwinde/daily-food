@@ -11,7 +11,7 @@ poêle, éventuellement cocotte / robot) : pas de matériel de restaurant. Quand
   "name": "Poulet yassa",
   "region": "africain",
   "origin": "Sénégal",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "cook_time": 45,
   "difficulty": 1,
@@ -33,7 +33,7 @@ poêle, éventuellement cocotte / robot) : pas de matériel de restaurant. Quand
 | `slug` | minuscule, sans accent, tirets, **unique** dans tout le projet |
 | `region` | `africain`, `antillais`, `asiatique`, `europeen` ou `monde` |
 | `origin` | pays / région d'origine (texte libre) |
-| `category` | `breakfast`, `lunch`, `dinner`, `snack`, `dessert` |
+| `category` | `breakfast`, `main` (plat), `snack`, `dessert` |
 | `prep_time` / `cook_time` | minutes (entiers), préparation active / cuisson |
 | `difficulty` | 1 = facile (débutant), 2 = moyen, 3 = ambitieux. **Viser surtout 1 et 2.** |
 | `ingredient_access` | 1 = supermarché normal, 2 = épicerie asiatique/africaine/exotique ou rayon spécialisé, 3 = difficile à trouver (à éviter, ou donner un substitut) |

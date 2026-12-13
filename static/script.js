@@ -146,6 +146,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // ---------- Accueil : les filtres relancent la suggestion dès qu'on les change ----------
+    if (filterForm && filterForm.getAttribute('action') === '/') {
+        filterForm.addEventListener('change', function () { filterForm.submit(); });
+    }
+
     // ---------- Batch cooking : sélection ----------
     const batchChecks = document.querySelectorAll('.batch-check');
     if (batchChecks.length) {

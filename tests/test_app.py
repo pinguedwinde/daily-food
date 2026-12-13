@@ -78,7 +78,7 @@ def test_admin_pages_and_quick_edit():
 def test_admin_bulk_delete_and_merge():
     with admin_client() as c:
         for name in ("Doublon A", "Doublon B"):
-            c.post("/meals/add", data={"name": name, "category": "dinner", "region": "africain", "ingredients": ["riz"], "steps": ["cuire"]})
+            c.post("/meals/add", data={"name": name, "category": "main", "region": "africain", "ingredients": ["riz"], "steps": ["cuire"]})
         from database import get_db
         conn = get_db()
         a, b = [r["id"] for r in conn.execute("SELECT id FROM meals WHERE name IN ('Doublon A','Doublon B') ORDER BY id")]

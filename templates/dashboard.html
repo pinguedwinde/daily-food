@@ -19,8 +19,8 @@
     </div>
     <div class="picker-row">
         <span class="picker-label">Critères</span>
-        <select name="category" aria-label="Type de repas">
-            <option value="">Tous les repas</option>
+        <select name="category" aria-label="Type de plat">
+            <option value="">Tous les types</option>
             {% for key, label in CATEGORY_LABELS.items() %}<option value="{{ key }}" {{ 'selected' if filters.category == key }}>{{ label }}</option>{% endfor %}
         </select>
         <select name="max_time" aria-label="Temps total">

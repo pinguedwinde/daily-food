@@ -58,8 +58,7 @@ ALLOWED_IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
 
 CATEGORY_LABELS = {
     "breakfast": "Petit-déjeuner",
-    "lunch": "Déjeuner",
-    "dinner": "Dîner",
+    "main": "Plat",
     "snack": "Goûter",
     "dessert": "Dessert",
 }
@@ -544,7 +543,7 @@ def planner_generate(
         filters["region"] = region
     if mode == "batch":
         filters["batch"] = 1
-    main = [m for m in query_meals(conn, filters) if m["category"] in ("lunch", "dinner")]
+    main = [m for m in query_meals(conn, filters) if m["category"] == "main"]
     if not main:
         conn.close()
         return RedirectResponse(url=f"/planner?week={week_start.isoformat()}&msg=nomatch", status_code=303)
@@ -753,7 +752,7 @@ def batch_page(request: Request):
     filters = filters_from(qp, ("region", "max_difficulty", "max_access", "no_equipment"))
     filters["batch"] = 1
     conn = get_db()
-    meals = [m for m in query_meals(conn, filters, order="easy") if m["category"] in ("lunch", "dinner")]
+    meals = [m for m in query_meals(conn, filters, order="easy") if m["category"] == "main"]
     conn.close()
     return render(request, "batch.html", user, meals=meals, filters=filters, PAGE="batch")
 
@@ -889,6 +888,7 @@ def export_download(request: Request, format: str = "json", region: str = None):
     return Response(json.dumps(data, ensure_ascii=False, indent=2), media_type="application/json; charset=utf-8",
                     headers={"Content-Disposition": f"attachment; filename={stem}.json"})
 
+
 @app.get("/backup/download")
 def backup_download(request: Request):
     """Sauvegarde complète (base + photos) en .tar.gz. Désactivé tant que BACKUP_TOKEN n'est pas défini.
@@ -904,7 +904,6 @@ def backup_download(request: Request):
     create_backup(path)
     return FileResponse(path, media_type="application/gzip", filename=backup_filename(),
                         background=BackgroundTask(os.remove, path))
-
 
 
 @app.get("/export/book", response_class=HTMLResponse)

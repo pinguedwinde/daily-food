@@ -2,7 +2,7 @@
  {
   "id": 1,
   "name": "Riz Sauce Graine",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "traditionnel",
@@ -21,7 +21,7 @@
  {
   "id": 2,
   "name": "Riz Sauce Feuille Patate douce",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 30,
   "tags": [
    "traditionnel",
@@ -40,7 +40,7 @@
  {
   "id": 3,
   "name": "Riz Sauce Feuille Manioc douce",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 30,
   "tags": [
    "traditionnel",
@@ -59,7 +59,7 @@
  {
   "id": 4,
   "name": "Babenda",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 10,
   "tags": [
    "traditionnel",
@@ -78,7 +78,7 @@
  {
   "id": 5,
   "name": "Porc au four ou Porc croustillant",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "au four",
@@ -97,7 +97,7 @@
  {
   "id": 6,
   "name": "Poisson braisé à la salade",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "poisson",
@@ -119,7 +119,7 @@
  {
   "id": 7,
   "name": "Poulet braisé",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "poulet",
@@ -139,7 +139,7 @@
  {
   "id": 8,
   "name": "Fried Rice",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "riz",
@@ -160,7 +160,7 @@
  {
   "id": 9,
   "name": "Ragout de Pomme de terre",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "mijoté",
@@ -181,7 +181,7 @@
  {
   "id": 10,
   "name": "Ragout d'Igname",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 25,
   "tags": [
    "mijoté",
@@ -201,7 +201,7 @@
  {
   "id": 11,
   "name": "Boeuf bourguignon",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 30,
   "tags": [
    "mijoté",
@@ -221,7 +221,7 @@
  {
   "id": 12,
   "name": "Nouilles sautées",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "rapide",
@@ -262,7 +262,7 @@
  {
   "id": 14,
   "name": "Riz cantonais",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "riz",
@@ -282,7 +282,7 @@
  {
   "id": 15,
   "name": "Gonré de haricot",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 30,
   "tags": [
    "traditionnel",
@@ -302,7 +302,7 @@
  {
   "id": 16,
   "name": "Haricot blanc oeil noir",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "traditionnel",
@@ -321,7 +321,7 @@
  {
   "id": 17,
   "name": "Polenta",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 10,
   "tags": [
    "rapide",
@@ -341,7 +341,7 @@
  {
   "id": 18,
   "name": "Riz Sauce Curry",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "riz",
@@ -360,7 +360,7 @@
  {
   "id": 19,
   "name": "Poulet croustillant à la citronnelle",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 25,
   "tags": [
    "poulet",
@@ -380,7 +380,7 @@
  {
   "id": 20,
   "name": "Poulet au four",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 25,
   "tags": [
    "poulet",
@@ -399,7 +399,7 @@
  {
   "id": 21,
   "name": "Attiéké au poisson braisé",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "poisson",
@@ -419,7 +419,7 @@
  {
   "id": 22,
   "name": "Doukounou poisson frit",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 30,
   "tags": [
    "traditionnel",
@@ -439,7 +439,7 @@
  {
   "id": 23,
   "name": "Tô sauce Gombo",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "traditionnel",
@@ -459,7 +459,7 @@
  {
   "id": 24,
   "name": "Tô sauce feuille d'oseille",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "traditionnel",
@@ -478,7 +478,7 @@
  {
   "id": 25,
   "name": "Tô sauce feuille de boulvanka",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "traditionnel",
@@ -498,7 +498,7 @@
  {
   "id": 26,
   "name": "Riz Soumbala au Poulet",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "riz",
@@ -518,7 +518,7 @@
  {
   "id": 27,
   "name": "Spaghetti Soumbala Poulet",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "pâtes",
@@ -538,7 +538,7 @@
  {
   "id": 28,
   "name": "Pâtes à la crème aux champignons",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 10,
   "tags": [
    "pâtes",
@@ -558,7 +558,7 @@
  {
   "id": 29,
   "name": "Riz Sauce Pâte d'arachide",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "riz",
@@ -578,7 +578,7 @@
  {
   "id": 30,
   "name": "Poulet DG attiéké",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 30,
   "tags": [
    "poulet",
@@ -598,7 +598,7 @@
  {
   "id": 31,
   "name": "Gratin de pommes de terre",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 25,
   "tags": [
    "au four",
@@ -618,7 +618,7 @@
  {
   "id": 32,
   "name": "Lasagnes",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 30,
   "tags": [
    "au four",
@@ -638,7 +638,7 @@
  {
   "id": 33,
   "name": "Couscous sauce tomate",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "rapide",
@@ -658,7 +658,7 @@
  {
   "id": 34,
   "name": "Placali sauce gombo ou sauce claire",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 25,
   "tags": [
    "traditionnel",
@@ -677,7 +677,7 @@
  {
   "id": 35,
   "name": "Fufu sauce claire ou sauce graine",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 30,
   "tags": [
    "traditionnel",
@@ -697,7 +697,7 @@
  {
   "id": 36,
   "name": "Mouton au four",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "au four",
@@ -716,7 +716,7 @@
  {
   "id": 37,
   "name": "Pâtes à la viande hachée aux champignons",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "pâtes",
@@ -736,7 +736,7 @@
  {
   "id": 38,
   "name": "Pâtes sauce bolognaise",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "pâtes",
@@ -757,7 +757,7 @@
  {
   "id": 39,
   "name": "Salade de nouilles & canette à l'asiatique",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "rapide",
@@ -779,7 +779,7 @@
  {
   "id": 40,
   "name": "One pot crevettes & orzo à la toscane",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "one pot",
@@ -801,7 +801,7 @@
  {
   "id": 41,
   "name": "Penne & bœuf haché aux saveurs mexicaines",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "pâtes",
@@ -822,7 +822,7 @@
  {
   "id": 42,
   "name": "Dahl Bowl : lentilles corail, coco & curry",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "végétarien",
@@ -843,7 +843,7 @@
  {
   "id": 43,
   "name": "Pavé de bœuf sauce au poivre maison",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "gourmand",
@@ -863,7 +863,7 @@
  {
   "id": 44,
   "name": "Tajine de poulet aux olives",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 25,
   "tags": [
    "mijoté",
@@ -884,7 +884,7 @@
  {
   "id": 45,
   "name": "Sauté de bœuf haché à la marocaine",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "mijoté",
@@ -904,7 +904,7 @@
  {
   "id": 46,
   "name": "Soupe de quinoa à l'avocat et cheddar râpé",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "soupe",
@@ -925,7 +925,7 @@
  {
   "id": 47,
   "name": "Bowl de lentilles, chou pak choy et kimchi",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "végétarien",
@@ -946,7 +946,7 @@
  {
   "id": 48,
   "name": "Salade de saumon et sauce à l'estragon",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "poisson",
@@ -967,7 +967,7 @@
  {
   "id": 49,
   "name": "Pizza savoyarde végétarienne au reblochon",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "végétarien",
@@ -988,7 +988,7 @@
  {
   "id": 50,
   "name": "Salade tiède de quinoa à la poitrine fumée",
-  "category": "lunch",
+  "category": "main",
   "prep_time": 15,
   "tags": [
    "salade",
@@ -1007,7 +1007,7 @@
  {
   "id": 51,
   "name": "Cocotte de hauts de cuisse de poulet à la burrata",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "au four",
@@ -1027,7 +1027,7 @@
  {
   "id": 52,
   "name": "Quiche jurassienne au morbier et poireaux",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 25,
   "tags": [
    "au four",
@@ -1047,7 +1047,7 @@
  {
   "id": 53,
   "name": "Gratin de crozets au poireau et à la raclette",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 20,
   "tags": [
    "au four",
@@ -1068,7 +1068,7 @@
  {
   "id": 54,
   "name": "Brochettes de poulet teriyaki et nouilles sautées",
-  "category": "dinner",
+  "category": "main",
   "prep_time": 25,
   "tags": [
    "asiatique",

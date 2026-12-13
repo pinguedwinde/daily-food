@@ -48,6 +48,7 @@ def _migrate(conn):
     plan_cols = {r["name"] for r in conn.execute("PRAGMA table_info(plans)")}
     if "done" not in plan_cols:
         conn.execute("ALTER TABLE plans ADD COLUMN done INTEGER NOT NULL DEFAULT 0")
+    conn.execute("UPDATE meals SET category = 'main' WHERE category IN ('lunch', 'dinner')")
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_meals_slug ON meals(slug) WHERE slug IS NOT NULL")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_meal_tags_meal ON meal_tags(meal_id)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_meal_ingredients_meal ON meal_ingredients(meal_id)")
@@ -67,7 +68,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS meals (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
-            category TEXT NOT NULL DEFAULT 'dinner',
+            category TEXT NOT NULL DEFAULT 'main',
             prep_time INTEGER,
             notes TEXT,
             created_by TEXT,

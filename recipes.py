@@ -29,7 +29,9 @@ ACCESS_LABELS = {
     2: "Épicerie spécialisée",
     3: "Ingrédients difficiles à trouver",
 }
-CATEGORIES = ["breakfast", "lunch", "dinner", "snack", "dessert"]
+CATEGORIES = ["breakfast", "main", "snack", "dessert"]
+# Anciennes valeurs (imports, seeds, bases existantes) : déjeuner et dîner ne sont plus distingués.
+LEGACY_CATEGORIES = {"lunch": "main", "dinner": "main"}
 
 _STR_LISTS = ("tags", "ingredients", "steps", "equipment")
 
@@ -70,7 +72,9 @@ def slugify(text):
 def normalize(data):
     """Valide / nettoie un dict de plat issu d'un formulaire, d'un import ou d'un seed."""
     region = data.get("region") if data.get("region") in REGION_LABELS else "monde"
-    category = data.get("category") if data.get("category") in CATEGORIES else "dinner"
+    category = LEGACY_CATEGORIES.get(data.get("category"), data.get("category"))
+    if category not in CATEGORIES:
+        category = "main"
     out = {
         "name": str(data.get("name", "")).strip(),
         "slug": data.get("slug") or None,
