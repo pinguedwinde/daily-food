@@ -81,7 +81,7 @@ def restore_backup(archive_path):
             for m in tar.getmembers():  # refuse tout chemin suspect (../, absolu, liens)
                 if m.name.startswith(("/", "..")) or ".." in m.name.split("/") or not (m.isfile() or m.isdir()):
                     raise SystemExit(f"Archive refusée : entrée suspecte {m.name!r}")
-            tar.extractall(tmp)
+            tar.extractall(tmp, filter="data")
         check = sqlite3.connect(os.path.join(tmp, "daily_food.db"))
         try:
             if check.execute("PRAGMA integrity_check").fetchone()[0] != "ok":

@@ -3,7 +3,9 @@
 Architecture : une VM, Docker Compose, Caddy (HTTPS automatique) devant l'app. Les données vivent dans deux volumes Docker (`data` = base SQLite, `uploads` = photos).
 
 ## 1. Créer la VM (dans la console Oracle)
-- Image **Ubuntu 22.04/24.04**, forme **Always Free** (Ampere A1 ARM ou AMD micro) ; l'image Docker `python:3.13-slim` et `caddy:2` existent pour les deux architectures.
+- Image **Ubuntu 22.04/24.04**, forme **Always Free**. Préfère l'**Ampere A1** (ARM, jusqu'à 4 cœurs / 24 Go) : la VM AMD « micro » n'a que 1 Go de RAM et la construction de l'image y sera lente, voire échouera (ajoute alors 2 Go de swap). Les images `python:3.13-slim` et `caddy:2` existent pour ARM et AMD.
+- L'A1 est parfois « out of capacity » : réessaie plus tard ou dans un autre domaine de disponibilité.
+- Oracle peut récupérer une instance Always Free restée inactive longtemps : c'est une raison de plus pour les sauvegardes (étape 7).
 - Ajoute ta clé SSH publique à la création.
 - Réseau → Security List du sous-réseau : autoriser en entrée **TCP 80 et 443** depuis `0.0.0.0/0` (le 22 est déjà ouvert).
 - Note l'**IP publique**.
@@ -16,20 +18,21 @@ Exemple : IP `129.80.1.2` → `DOMAIN=129-80-1-2.sslip.io`. Avec ton propre doma
 ```bash
 ssh ubuntu@IP
 curl -fsSL https://get.docker.com | sudo sh && sudo usermod -aG docker ubuntu   # puis se reconnecter
-# L'image Ubuntu d'Oracle bloque aussi 80/443 dans iptables :
+```
+**Pare-feu :** avec Docker, les ports publiés (80/443) passent par la table NAT et n'ont normalement **pas** besoin de règle `iptables` supplémentaire : la seule ouverture obligatoire est celle de la Security List (étape 1). Si le site ne répond pas de l'extérieur alors que `docker compose ps` est sain, essaie alors :
+```bash
 sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
 sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
 sudo netfilter-persistent save
 ```
 
-## 4. Envoyer le code et la configuration (depuis ton Mac)
+## 4. Récupérer le code, puis envoyer la configuration
 ```bash
-git push   # ou : rsync -av --exclude venv --exclude .git --exclude 'data/images' --exclude backups ./ ubuntu@IP:daily-food/
-ssh ubuntu@IP 'git clone <URL-du-dépôt> daily-food'     # si tu passes par git
+ssh ubuntu@IP 'git clone https://github.com/pinguedwinde/daily-food.git'
 ```
-Édite `.env.remote` en local : renseigne `DOMAIN` et vérifie les mots de passe, puis :
+Sur ton Mac, édite `.env.remote` : renseigne `DOMAIN` et vérifie les mots de passe, puis envoie-le (il n'est jamais dans git) :
 ```bash
-scp .env.remote ubuntu@IP:daily-food/.env.remote   # le fichier n'est jamais dans git
+scp .env.remote ubuntu@IP:daily-food/.env.remote
 ```
 
 ## 5. Démarrer
@@ -45,17 +48,18 @@ Ouvre `https://TON-DOMAINE`. Premier démarrage : la base se crée avec toutes l
 Sur ton Mac : `python backup.py create` → `backups/daily-food-….tar.gz`.
 ```bash
 scp backups/daily-food-XXXX.tar.gz ubuntu@IP:daily-food/restore.tar.gz
-ssh ubuntu@IP 'cd daily-food && docker compose --env-file .env.remote run --rm -v $PWD/restore.tar.gz:/in.tar.gz:ro app python backup.py restore /in.tar.gz && docker compose --env-file .env.remote restart app'
+ssh ubuntu@IP 'cd daily-food && docker compose --env-file .env.remote stop app && docker compose --env-file .env.remote run --rm -v $PWD/restore.tar.gz:/in.tar.gz:ro app python backup.py restore /in.tar.gz && docker compose --env-file .env.remote start app'
 ```
 L'ancienne base du serveur est conservée à côté (`/data/daily_food.db.before-restore-…`).
 
 ## 7. Sauvegardes (indépendantes de l'hébergeur)
 Sur le serveur, tous les jours à 3 h (garde les 14 dernières) :
 ```bash
-chmod +x deploy/backup.sh && (crontab -l 2>/dev/null; echo "0 3 * * * cd $HOME/daily-food && ./deploy/backup.sh >> backups/backup.log 2>&1") | crontab -
+mkdir -p backups && chmod +x deploy/backup.sh && (crontab -l 2>/dev/null; echo "0 3 * * * cd $HOME/daily-food && ./deploy/backup.sh >> backups/backup.log 2>&1") | crontab -
 ```
 Rapatrier chez toi quand tu veux, sans accès au serveur ni à Docker :
 ```bash
+# BACKUP_TOKEN : la valeur dans .env.remote
 curl -H "Authorization: Bearer $BACKUP_TOKEN" https://TON-DOMAINE/backup/download -o sauvegarde.tar.gz
 # ou : scp -r ubuntu@IP:daily-food/backups ./
 ```
