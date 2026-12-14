@@ -3,12 +3,12 @@
 Architecture : une VM, Docker Compose, Caddy (HTTPS automatique) devant l'app. Les données vivent dans deux volumes Docker (`data` = base SQLite, `uploads` = photos).
 
 ## 1. Créer la VM (dans la console Oracle)
-- Image **Ubuntu 22.04/24.04**, forme **Always Free**. Préfère l'**Ampere A1** (ARM, jusqu'à 4 cœurs / 24 Go) : la VM AMD « micro » n'a que 1 Go de RAM et la construction de l'image y sera lente, voire échouera (ajoute alors 2 Go de swap). Les images `python:3.13-slim` et `caddy:2` existent pour ARM et AMD.
-- L'A1 est parfois « out of capacity » : réessaie plus tard ou dans un autre domaine de disponibilité.
+- Image **Ubuntu 22.04/24.04**, forme **VM.Standard.E2.1.Micro** (AMD, Always Free : 1/8 de cœur, 1 Go de RAM). C'est la plus légère et largement suffisante : l'app + Caddy + Docker consomment quelques centaines de Mo. L'étape 3 ajoute du swap pour absorber les pics (construction de l'image, installation de Docker).
+- Plus de marge ? L'**Ampere A1** (ARM, jusqu'à 4 cœurs / 24 Go) est aussi gratuite mais souvent « out of capacity » ; inutile ici.
 - Oracle peut récupérer une instance Always Free restée inactive longtemps : c'est une raison de plus pour les sauvegardes (étape 7).
 - Ajoute ta clé SSH publique à la création.
 - Réseau → Security List du sous-réseau : autoriser en entrée **TCP 80 et 443** depuis `0.0.0.0/0` (le 22 est déjà ouvert).
-- Note l'**IP publique**.
+- Note l'**IP publique**. Réserve-la (Réseau → Adresses IP publiques → *Reserved public IP*, 1 gratuite par compte, à vérifier) pour qu'elle ne change pas : le domaine `sslip.io` de l'étape 2 en dépend.
 
 ## 2. Un nom de domaine (gratuit)
 Pas besoin d'en acheter un : `sslip.io` fait pointer `IP-AVEC-TIRETS.sslip.io` vers l'IP, et Caddy obtient un vrai certificat.
@@ -17,6 +17,9 @@ Exemple : IP `129.80.1.2` → `DOMAIN=129-80-1-2.sslip.io`. Avec ton propre doma
 ## 3. Préparer le serveur
 ```bash
 ssh ubuntu@IP
+# 2 Go de swap (la VM n'a que 1 Go de RAM)
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 curl -fsSL https://get.docker.com | sudo sh && sudo usermod -aG docker ubuntu   # puis se reconnecter
 ```
 **Pare-feu :** avec Docker, les ports publiés (80/443) passent par la table NAT et n'ont normalement **pas** besoin de règle `iptables` supplémentaire : la seule ouverture obligatoire est celle de la Security List (étape 1). Si le site ne répond pas de l'extérieur alors que `docker compose ps` est sain, essaie alors :
