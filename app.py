@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 import auth
+import images
 from backup import backup_filename, create_backup
 from database import get_db, init_db, load_seed_files
 from recipes import (
@@ -51,12 +52,22 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")  # un upload n'est jamais réinterprété comme HTML/JS
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    return response
+
+
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
 app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
 
 UPLOAD_DIR = os.path.join(BASE_DIR, "static", "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
-ALLOWED_IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
+MAX_IMPORT_BYTES = 10 * 1024 * 1024
 
 CATEGORY_LABELS = {
     "breakfast": "Petit-déjeuner",
@@ -150,13 +161,10 @@ def parse_week(week: str | None) -> date:
 def handle_image_upload(image_file: UploadFile | None) -> str | None:
     if not image_file or not image_file.filename:
         return None
-    ext = os.path.splitext(image_file.filename)[1].lower()
-    if ext not in ALLOWED_IMAGE_EXT:
-        raise HTTPException(status_code=400, detail="Format d'image non supporté")
-    filename = f"{datetime.now().strftime('%Y%m%d%H%M%S%f')}{ext}"
-    with open(os.path.join(UPLOAD_DIR, filename), "wb") as f:
-        shutil.copyfileobj(image_file.file, f)
-    return f"/static/uploads/{filename}"
+    try:
+        return images.save_image(images.read_upload(image_file.file), UPLOAD_DIR)
+    except images.ImageError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 def filters_from(params, keys=("region", "category", "tag", "q", "max_difficulty", "max_access", "no_equipment", "batch", "max_time")):
@@ -957,7 +965,10 @@ async def import_data(request: Request):
     raw = form.get("data") or ""
     upload = form.get("file")
     if upload is not None and getattr(upload, "filename", ""):
-        raw = (await upload.read()).decode("utf-8", errors="replace")
+        content = await upload.read(MAX_IMPORT_BYTES + 1)
+        if len(content) > MAX_IMPORT_BYTES:
+            raise HTTPException(status_code=413, detail="Fichier trop volumineux (10 Mo max)")
+        raw = content.decode("utf-8", errors="replace")
     try:
         meals = parse_import(raw)
     except (json.JSONDecodeError, ValueError):
@@ -1010,7 +1021,6 @@ def restore_seed(request: Request):
 # ---------- MODE ADMIN ----------
 
 UA = "daily-food/1.0 (usage personnel)"
-IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "image/avif": ".avif"}
 
 
 def admin_only(request: Request):
@@ -1135,27 +1145,11 @@ async def admin_field(request: Request, meal_id: int):
 
 
 def download_image(url: str) -> str:
-    """Télécharge une image distante dans static/uploads et renvoie son chemin local."""
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https"):
-        raise HTTPException(status_code=400, detail="URL invalide")
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    """Télécharge une image distante dans static/uploads (protégé contre le SSRF, voir images.py)."""
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            ctype = r.headers.get_content_type()
-            if ctype not in IMAGE_TYPES:
-                raise HTTPException(status_code=400, detail="Ce lien n'est pas une image")
-            data = r.read(8 * 1024 * 1024 + 1)
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(status_code=400, detail="Téléchargement impossible")
-    if len(data) > 8 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Image trop lourde (8 Mo max)")
-    filename = f"{datetime.now().strftime('%Y%m%d%H%M%S%f')}{IMAGE_TYPES[ctype]}"
-    with open(os.path.join(UPLOAD_DIR, filename), "wb") as f:
-        f.write(data)
-    return f"/static/uploads/{filename}"
+        return images.download_image(url, UPLOAD_DIR)
+    except images.ImageError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @app.post("/admin/meals/{meal_id}/image")
@@ -1170,7 +1164,9 @@ async def admin_image(request: Request, meal_id: int):
     elif form.get("file") is not None and getattr(form.get("file"), "filename", ""):
         image = handle_image_upload(form.get("file"))
     elif (form.get("url") or "").strip():
-        url = form["url"].strip()
+        url = images.clean_image_url(form["url"])
+        if not url:
+            raise HTTPException(status_code=400, detail="URL d'image invalide")
         # les images de Commons sont copiées en local pour ne pas dépendre du site distant
         image = download_image(url) if form.get("download") else url
         credit = form.get("credit") or None

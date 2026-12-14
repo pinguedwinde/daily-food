@@ -4,6 +4,7 @@ import random
 import re
 
 from database import fold_text
+from images import clean_image_url
 
 REGION_ORDER = ["africain", "antillais", "asiatique", "europeen", "monde"]
 REGION_LABELS = {
@@ -89,7 +90,7 @@ def normalize(data):
         "batch_friendly": 1 if str(data.get("batch_friendly", "")).lower() in ("1", "true", "on", "yes") else 0,
         "keeps_days": _int(data.get("keeps_days"), None, lo=0),
         "notes": (data.get("notes") or "").strip(),
-        "image_url": (data.get("image_url") or "").strip() or None,
+        "image_url": clean_image_url(data.get("image_url")),
         "image_credit": data.get("image_credit") or None,
         "tags": _clean_list(data.get("tags"), lower=True),
         "ingredients": _clean_list(data.get("ingredients")),
