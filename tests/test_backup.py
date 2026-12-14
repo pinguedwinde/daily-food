@@ -45,3 +45,18 @@ def test_roundtrip_restore(tmp_path):
     conn.close()
     counts = backup.restore_backup(archive)
     assert counts["meals"] == manifest["tables"]["meals"]
+
+
+def test_restore_replaces_uploads_and_keeps_previous_ones(tmp_path, monkeypatch):
+    uploads = tmp_path / "uploads"
+    uploads.mkdir()
+    (uploads / "a.png").write_bytes(b"A")
+    monkeypatch.setattr(backup, "UPLOAD_DIR", str(uploads))
+    archive = str(tmp_path / "u.tar.gz")
+    backup.create_backup(archive)
+    (uploads / "a.png").unlink()
+    (uploads / "nouvelle.png").write_bytes(b"N")
+    backup.restore_backup(archive)
+    assert sorted(os.listdir(uploads)) == ["a.png"]  # état de la sauvegarde, dossier conservé (point de montage Docker)
+    kept = [f for f in os.listdir(os.path.dirname(backup.DB_PATH)) if f.endswith(".uploads.tar.gz")]
+    assert kept, "les photos remplacées doivent être archivées à côté de la base"

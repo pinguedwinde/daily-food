@@ -1,0 +1,44 @@
+# Déploiement : docker compose --env-file .env.remote up -d --build
+# Caddy gère le HTTPS (Let's Encrypt) ; l'app n'est PAS exposée directement sur Internet.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env.remote
+    environment:
+      DAILY_FOOD_DB: /data/daily_food.db
+      # Seul Caddy (même réseau Docker) peut joindre l'app : on lui fait confiance pour X-Forwarded-For/Proto,
+      # ce qui donne la vraie IP du visiteur au blocage des essais de mot de passe.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - data:/data
+      - uploads:/app/static/uploads
+    expose:
+      - "8421"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN manquant dans .env.remote}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  data:
+  uploads:
+  caddy_data:
+  caddy_config:

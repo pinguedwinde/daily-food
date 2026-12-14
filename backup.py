@@ -7,7 +7,7 @@ Une archive .tar.gz contient :
 
 Usage :
   python backup.py create [dossier]        -> backups/daily-food-AAAAMMJJ-HHMMSS.tar.gz
-  python backup.py restore archive.tar.gz  -> remplace la base et les uploads (sauvegarde l'existant avant)
+  python backup.py restore archive.tar.gz  -> remplace la base et les uploads (l'existant est mis de côté à côté de la base)
 """
 import io
 import json
@@ -99,8 +99,16 @@ def restore_backup(archive_path):
 
         new_uploads = os.path.join(tmp, "uploads")
         if os.path.isdir(new_uploads):
-            if os.path.isdir(UPLOAD_DIR) and os.listdir(UPLOAD_DIR):
-                shutil.move(UPLOAD_DIR, f"{UPLOAD_DIR}.before-restore-{stamp}")
+            os.makedirs(UPLOAD_DIR, exist_ok=True)
+            old_files = os.listdir(UPLOAD_DIR)
+            if old_files:
+                # UPLOAD_DIR peut être un point de montage (Docker) : on archive son contenu au lieu de le déplacer
+                with tarfile.open(f"{DB_PATH}.before-restore-{stamp}.uploads.tar.gz", "w:gz") as tar:
+                    for name in old_files:
+                        tar.add(os.path.join(UPLOAD_DIR, name), arcname=f"uploads/{name}")
+                for name in old_files:
+                    path = os.path.join(UPLOAD_DIR, name)
+                    shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
             shutil.copytree(new_uploads, UPLOAD_DIR, dirs_exist_ok=True)
     return table_counts(DB_PATH)
 
